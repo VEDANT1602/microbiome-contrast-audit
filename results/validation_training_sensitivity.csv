@@ -1,0 +1,11 @@
+training_policy,model,min_train_low,max_train_low,oof_mean_low_error,min_train_high,max_train_high,oof_mean_high_error,oof_mean_contrast_error,folds_equivalent,folds_outside,folds_inconclusive
+train_one_fifth,group_donor,394,395,0.000040959,140,141,-0.000057804,-0.000098762,1,0,4
+train_one_fifth,pooled_donor,394,395,0.072012586,140,141,-0.201968284,-0.273980870,0,5,0
+train_one_fifth,donor_multinomial,394,395,-0.066483106,140,141,-0.076146860,-0.009663754,1,0,4
+train_one_fifth,group_mean_multinomial,394,395,2.479400379,140,141,2.250260340,-0.229140039,0,4,1
+train_one_fifth,dirichlet_multinomial,394,395,-0.785555042,140,141,-0.824819141,-0.039264099,1,1,3
+train_four_fifths,group_donor,1578,1579,0.000010233,562,563,-0.000014425,-0.000024658,0,0,5
+train_four_fifths,pooled_donor,1578,1579,0.071985358,562,563,-0.201995521,-0.273980879,0,3,2
+train_four_fifths,donor_multinomial,1578,1579,-0.066513290,562,563,-0.076103502,-0.009590212,0,0,5
+train_four_fifths,group_mean_multinomial,1578,1579,2.516842425,562,563,2.327621632,-0.189220794,0,1,4
+train_four_fifths,dirichlet_multinomial,1578,1579,-0.783560205,562,563,-0.817772540,-0.034212335,0,0,5

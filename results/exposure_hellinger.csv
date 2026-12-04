@@ -1,0 +1,5 @@
+exposure,adjustment,n,strata,numerator_df,denominator_df,partial_r2,pseudo_f,permutations,permutations_at_or_above,permutation_p
+plant_variety,unadjusted,2676,1,1,2674,0.002790559,7.482835570,999,0,0.001000000
+plant_variety,collection_country,2676,4,1,2671,0.002564674,6.867859089,999,0,0.001000000
+whole_grain_frequency,unadjusted,1951,1,1,1949,0.004571825,8.951411400,999,0,0.001000000
+whole_grain_frequency,collection_country,1951,4,1,1946,0.004622020,9.036217242,999,0,0.001000000

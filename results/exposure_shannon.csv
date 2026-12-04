@@ -1,0 +1,3 @@
+exposure,selected,excluded,n_low,n_high,participants_in_both_cohorts,low_mean_bits,high_mean_bits,difference_bits,welch_lower95_bits,welch_upper95_bits,low_within_pair_mean_hellinger_sq,high_within_pair_mean_hellinger_sq
+plant_variety,2676,6835,1973,703,448,4.729472761,5.003754561,0.274281800,0.197926418,0.350637182,0.707119606,0.685094383
+whole_grain_frequency,1951,7560,810,1141,448,4.874892901,5.028703193,0.153810291,0.072473812,0.235146771,0.715018488,0.692482705
