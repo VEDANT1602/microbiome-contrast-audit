@@ -1,0 +1,38 @@
+{
+  "source": "https://ftp.microbio.me/AmericanGut/manuscript-package/1250/ag_map_with_alpha.txt",
+  "sha256": "fd57acc7287c1d051b003a63b5919976ce11c2395f8af0f2212896fc2c04a03c",
+  "source_bytes": 60754973,
+  "deidentified_donors": 9511,
+  "human_fecal_samples": 9511,
+  "weekly_plant_answers": {
+    "11 to 20": 2123,
+    "21 to 30": 1245,
+    "6 to 10": 1513,
+    "Less than 5": 460,
+    "More than 30": 703,
+    "Unspecified": 3467
+  },
+  "excluded_unspecified": 3467,
+  "excluded_middle_categories": 3368,
+  "excluded_missing_either_diversity_measure_in_extreme_groups": 0,
+  "selected": 2676,
+  "groups": {
+    "low": 1973,
+    "high": 703
+  },
+  "sample_collection_country": {
+    "low": {
+      "US": 1512,
+      "UK": 304,
+      "other": 152,
+      "unknown": 5
+    },
+    "high": {
+      "US": 511,
+      "UK": 150,
+      "other": 41,
+      "unknown": 1
+    }
+  },
+  "participants_csv_sha256": "7153cb23bf840b5c3bf2ab500feae00b6f65ae16e7bd3351c34a20762dfe8c7c"
+}

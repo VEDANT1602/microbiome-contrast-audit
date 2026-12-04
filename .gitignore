@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+data/participants.csv
+ag_map_with_alpha.txt
+collated_alpha.txt
+*.biom
