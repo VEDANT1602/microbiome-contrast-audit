@@ -1,40 +1,91 @@
-# Detecting loss and confirming equivalence in an American Gut synthetic-data audit
+# Planning equivalence audits for synthetic microbiome data: two dietary contrasts in American Gut
 
-Vedant Thaker · Preprint · December 2026
+Vedant Thaker · Independent researcher · December 2026 preprint
 
-[Read the paper](manuscript.pdf) · [Read the Markdown edition](manuscript.md) · [Browse the numerical results](results/)
+[Paper (PDF)](manuscript.pdf) · [Paper (Markdown)](manuscript.md) · [Methods supplement](METHODS.md) · [Changes since v1](REVISION_NOTES.md) · [Versioned source and results](https://github.com/VEDANT1602/microbiome-contrast-audit/tree/preprint-v2.0)
 
-At a budget of 700 real participants split equally between two diet groups, 3,318 of 4,000 simulated audits detected complete loss of the observed diet–diversity association. At that same budget, zero of 4,000 established that a perfectly matched synthetic contrast was within 0.10 bits. Both decisions used the same participants and uncertainty interval in each simulated panel.
+The high-plant-variety group averaged 0.274 bits more Shannon diversity than the low-variety group among 2,676 American Gut participants. A lab using synthetic profiles might want to know whether they preserve that difference. At a tolerance of 0.10 bits, a balanced audit of 2,800 participants detected complete erasure in all 4,000 resampled panels. When the synthetic contrast retained half the association, the same audit flagged only 1,134 of 4,000. The paper also tests fitted count models on held-out donors and repeats the dietary analysis for daily versus no whole-grain consumption.
 
-The underlying data comprise 1,973 low- and 703 high-plant-variety participants from the 2018 American Gut archive. A separate held-out experiment fits four simple count-profile models on these donors. The group-mean multinomial model overestimated mean Shannon diversity by 2.55 bits in the low group and 2.37 bits in the high group on the primary split. Subtracting these errors made a much smaller discrepancy visible in the between-group contrast. The results apply to this endpoint and cohort.
+The fitted Dirichlet–multinomial passed the dietary equivalence audit in 63 of 500 overlapping fits. A classifier distinguished real profiles from this model's generated profiles with 98–99% accuracy across two evaluations. The simplest baseline, which draws from the same donor pool for both diets, gave both groups exactly the same expected diversity. The classifier scored about 50% on that baseline.
 
-![Two panels showing different sample sizes for confirming a preserved contrast and detecting erasure](results/validation.png)
+![Probability of confirming equivalence, flagging a discrepancy or leaving the audit inconclusive as the synthetic contrast changes](results/operating_curve.png)
 
-## Reproduction
+## Results and code
 
-Run the following commands from the repository root with Python 3.11 in a new virtual environment. The data steps use the public [American Gut manuscript archive](https://ftp.microbio.me/AmericanGut/manuscript-package/1250/). Each download is checked against the study's SHA-256 fingerprint. Participant-level working files stay local.
+| Question | Where to look |
+|---|---|
+| How were donors selected? | [Cohort flow](data/cohort_flow.json) and [observed contrasts](results/observed.csv) |
+| What enrollment does a specified margin require? | [Calculator](planner.py), [examples](results/planning_examples.csv) and [empirical decision curves](results/operating_curve.csv) |
+| What happened at this cohort's observed high/low ratio? | [Original audit](results/audit.csv) and [100,000-panel recheck](results/observed_mix_summary.csv) |
+| Which fitted models preserved the Shannon contrast? | [500 fits per model](results/validation_fits.csv), [summary by model](results/validation_summary.csv) and [training-size comparison](results/validation_training_sensitivity.csv) |
+| Does the result extend to whole grains or to complete count profiles? | [Dietary contrasts](results/exposure_shannon.csv), [Hellinger analyses](results/exposure_hellinger.csv) and [held-out projections](results/exposure_validation.csv) |
+| Did a classifier recognize generated profiles? | [Two donor-disjoint evaluations](results/discriminator.csv) |
+
+The calculator takes the two group standard deviations and a proposed tolerance in the same units. With equal group sizes, the example below gives 1,372 per group for 80% approximate power when the synthetic contrast matches exactly. The total of 2,744 is a prospective enrollment estimate. The archive contains 703 high-variety donors.
 
 ```text
-python -m pip install -r requirements.txt
+python planner.py --sd-low 0.913284815 --sd-high 0.876201200 --margin 0.10
+```
+
+## Reproduce the study
+
+Use Python 3.11. To obtain the version cited in the paper, clone the tag, enter the repository and create a virtual environment.
+
+```text
+git clone --branch preprint-v2.0 https://github.com/VEDANT1602/microbiome-contrast-audit.git
+cd microbiome-contrast-audit
+python -m venv .venv
+```
+
+Activate it with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in PowerShell. Install the pinned dependencies with `python -m pip install -r requirements.txt`. Run the remaining commands from the repository root.
+
+**Quick check of the released tables.** This downloads the original metadata, rebuilds the local participant file, then checks the observed contrasts, the original profile tables and the v2 profile summaries.
+
+```text
+python fetch_data.py
+python verify.py --profiles
+python check_profile_validation.py
+python test_diagnostics.py
+```
+
+**Full rebuild over HTTPS.** These commands reconstruct the tables and figures, rerun the independent checks and render the PDF. The repeated five-fold analysis fits five models on each of 500 train/test splits. The donor-level working file stays in the checkout and is excluded from Git.
+
+```text
 python fetch_data.py
 python analyze.py
 python profile_audit.py
 python figure.py
-python verify.py --profiles --sources --independent
+python operating_curve.py
+python profile_validation.py
+python training_size_sensitivity.py
+python exposure_audit.py
+python discriminator.py
+python verify.py --sources --profiles --independent
+python check_profile_validation.py
+python -m unittest test_planning test_diagnostics
 python build_pdf.py
 ```
 
-For a quick smoke test, run `python fetch_data.py` followed by `python verify.py --profiles` on a checkout containing the published results. This checks the cohort and decision tables. The full verification above also reads the original rarefaction replicates, recalculates count-model expectations directly from the BIOM file, and tests decision frequencies under a second random number generator. The final command rebuilds a readable PDF from the Markdown source and figure. The released PDF has also undergone a metadata cleanup.
+**Reuse a local source cache.** For repeated runs, save the three files below in a directory named `american-gut-1250` beside the checkout. In the full sequence, substitute the seven commands below for their downloading counterparts. All other commands and output paths stay the same. Source readers verify SHA-256 before using the data.
 
-| File | Contents |
+| Source file | Role |
 |---|---|
-| [Cohort flow](data/cohort_flow.json) | Response categories, exclusions, group counts and source checksum |
-| [Observed contrasts](results/observed.csv) | Group means, standard deviations and 95% Welch intervals |
-| [Audit decisions](results/audit.csv) | Equivalent, outside and inconclusive decisions for 192 combinations of budget, allocation, margin and synthetic contrast |
-| [Count-table comparison](results/profile_cohort.csv) | Single-rarefaction entropy versus the mean of ten rarefactions |
-| [Profile means](results/profile_means.csv) | Held-out donors, exact model expectations and Monte Carlo checks |
-| [Profile contrasts](results/profile_contrasts.csv) | Fitted-minus-real error, conditional 90% intervals and both sensitivity splits |
+| [ag_map_with_alpha.txt](https://ftp.microbio.me/AmericanGut/manuscript-package/1250/ag_map_with_alpha.txt) | Survey responses, donor linkage and archived diversity means |
+| [deblur_125nt_no_blooms_rare.biom](https://ftp.microbio.me/AmericanGut/manuscript-package/1250/deblur_125nt_no_blooms_rare.biom) | One rarefaction of 1,250 reads per sample across 27,248 numeric features |
+| [collated_alpha.txt](https://ftp.microbio.me/AmericanGut/manuscript-package/1250/collated_alpha.txt) | Ten rarefactions for checking the archived diversity means |
 
-The full grid uses 4,000 panels per design, reusing each panel across candidate contrasts and tolerances. A row with zero equivalence decisions records an observed simulation count. Audit sizes above the available high-group count are prospective resampling scenarios. The two profile splits share participants and therefore measure sensitivity to the partition.
+```text
+python fetch_data.py --source ../american-gut-1250/ag_map_with_alpha.txt
+python profile_audit.py --source-dir ../american-gut-1250
+python profile_validation.py --source-dir ../american-gut-1250
+python training_size_sensitivity.py --source-dir ../american-gut-1250
+python exposure_audit.py --source-dir ../american-gut-1250
+python discriminator.py --source-dir ../american-gut-1250
+python verify.py --source-dir ../american-gut-1250 --profiles --independent
+```
 
-The [source study](https://doi.org/10.1128/mSystems.00031-18) documents recruitment, sample processing and survey limitations. The [separate collated diversity file](https://doi.org/10.6084/m9.figshare.6137312.v1) supports independent checks of the ten-rarefaction means. The paper's contribution statement records Vedant Thaker's direction of the project and the assistance used in its analysis and writing.
+The repository distributes aggregate results. The original American Gut investigators document recruitment, survey design and processing in their article. The collated diversity measurements also have a versioned Figshare deposit. [American Gut study](https://doi.org/10.1128/mSystems.00031-18) · [Archived measurements](https://doi.org/10.6084/m9.figshare.6137312.v1)
+
+## Author contributions
+
+Vedant Thaker is the sole author. He chose the research direction, directed the project and specified the scientific and editorial checks. Following his instructions and under his ongoing supervision, OpenAI Codex wrote and ran the analysis code. He also used Codex to develop the audit design, interpret its outputs, and draft and revise the manuscript.

@@ -72,7 +72,7 @@ def main():
         canvas.drawString(MARGIN, HEIGHT-32, "STATISTICAL METHODS   /   MICROBIOME")
         canvas.setFillColor(colors.HexColor(MUTED))
         canvas.setFont("UI", 8)
-        canvas.drawRightString(WIDTH-MARGIN, HEIGHT-32, "Preprint   ·   4 December 2026")
+        canvas.drawRightString(WIDTH-MARGIN, HEIGHT-32, "Preprint v2.0   ·   4 December 2026")
         canvas.setStrokeColor(colors.HexColor("#becfce"))
         canvas.line(MARGIN, HEIGHT-40, WIDTH-MARGIN, HEIGHT-40)
         canvas.line(MARGIN, 40, WIDTH-MARGIN, 40)

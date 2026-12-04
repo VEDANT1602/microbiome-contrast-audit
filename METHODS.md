@@ -1,0 +1,61 @@
+# Supplementary methods
+
+## Which observations enter each calculation
+
+The fixed American Gut manuscript archive contains 9,511 human stool specimens with distinct donor and sample identifiers. The scripts join the metadata and count table by sample ID. For weekly plant variety, the low group comprises “Less than 5” and “6 to 10,” and the high group is “More than 30.” This gives 1,973 low and 703 high donors. The whole-grain comparison uses “Never” and “Daily,” with 810 and 1,141 donors respectively. There are 448 donors in both comparisons. Eligible donors of all ages enter both comparisons. [American Gut study](https://doi.org/10.1128/mSystems.00031-18) · [Fixed data directory](https://ftp.microbio.me/AmericanGut/manuscript-package/1250/)
+
+The planning calculations and descriptive exposure contrasts use the archived mean of ten Shannon measurements at 1,250 reads. Every fitted count model uses the single 1,250-read profile in the rarefied BIOM file. This allows a direct comparison of real and generated profiles at the same read depth. For counts $c_j$ and depth $N=1250$, Shannon diversity in bits is $H=-\sum_{j:c_j>0}(c_j/N)\log_2(c_j/N)$. The sign of every diet contrast is high minus low. A model's signed error is the generated contrast minus the observed contrast.
+
+## Fitting the count models
+
+All five generators use training donors only. The group-donor control samples an entire donor profile uniformly within the requested group. The pooled control samples uniformly from all training donors, regardless of the requested group. The donor-multinomial model selects a donor within the group and samples $N$ counts with that donor's observed proportions. The group-mean multinomial uses the mean training composition for every draw in a given group.
+
+The Dirichlet–multinomial fits one component per diet group. Let $x_{ij}$ be donor $i$'s count for feature $j$, $n$ the number of donors, and $s_j=\sum_i x_{ij}$. The center is $p_j=s_j/(nN)$. Estimate the probability that two reads have the same feature by drawing the reads from one donor ($W$) or two different donors ($B$).
+
+$$
+W=\frac{\sum_{ij}x_{ij}(x_{ij}-1)}{nN(N-1)},\qquad
+B=\frac{\sum_j s_j^2-\sum_{ij}x_{ij}^2}{n(n-1)N^2}.
+$$
+
+Matching the model's collision probability gives concentration $a=(1-W)/(W-B)$. Draw a composition from $\mathrm{Dirichlet}(a p)$ over the positive training support, then draw $N$ multinomial counts. Features absent from the training group retain zero mass. The full count vectors share the original 27,248 feature positions. Holmes and colleagues describe the Dirichlet–multinomial family for microbial profiles. Here each group has one fitted component and the collision moments determine its concentration. [Holmes, Harris and Quince (2012)](https://doi.org/10.1371/journal.pone.0030126)
+
+The expected Shannon value can be summed over feature-count marginals. For each positive $p_j$, its contribution is $p_j[\log_2 N-E\log_2(1+Y_j)]$. For a multinomial, $Y_j$ is binomial with parameters $N-1,p_j$. For the Dirichlet–multinomial, it is beta-binomial with parameters $N-1,1+a p_j,a(1-p_j)$. The implementation sums these finite distributions numerically. For donor mixtures it averages over possible training donors. A direct simulation of 8,192 profiles per group and mechanism checks the expectations on the designated first fit. The simulation standard errors measure numerical precision conditional on that fit.
+
+## Held-out donors and repeated partitions
+
+Within each plant group, sort by sample ID, shuffle with NumPy's default generator seeded by the pair (20261206 + zero-based repeat, group index), and divide into five parts with sizes differing by at most one. Low has index 0. Each part in turn supplies training donors, leaving four parts for validation. The first fit has 395 low and 141 high training donors and 1,578 low and 562 high held-out donors. The 100 partitions yield 500 fits per model. A sensitivity analysis reverses training and validation on those same five parts of the first partition. The earlier two 70/30 splits are retained in the `profile_*.csv` tables.
+
+For a fixed fitted model, subtract the held-out high-minus-low mean from its expected contrast. The two-sided 90% Welch interval uses the separate sample variances and sizes of the held-out groups. An interval strictly inside the chosen margin establishes equivalence. An interval entirely above or below the margin is outside tolerance. Contact with either boundary is inconclusive. These intervals concern sampling new reference donors with the generator held fixed. The data come from volunteers, and the same cohort informed earlier analyses.
+
+For each partition, calculate each group's average signed error across the five fits, weighting by that group's held-out count in each fit. Subtract low from high. Every donor contributes equally to the reference mean and serves as a held-out donor four times, or once under the reversed training sizes. The reported quantiles describe how estimates move as these donors are repartitioned. Decisions from different fits reuse donors. In particular, when folds have equal sizes, averaging the group-donor control over all folds recovers the full sample mean by construction. Nearly equal fold sizes leave a small residual. Performance after recruiting a new cohort remains an open question.
+
+## Distinguishing generated profiles from real ones
+
+The classifier experiment refits each generator on separate donor banks. It starts from the original stratified 70/30 split (seed 20261204) and divides both the training group and held-out group into disjoint halves. In each bank, the training donors supply the generator and the held-out donors provide real classifier examples. Each real group is matched by an equal number of generated examples. An additional real-versus-real control draws distinct source donors without replacement. The detector trains on bank A and scores bank B, then swaps roles. The two directions reuse the banks. [Lopez-Paz and Oquab (2017)](https://openreview.net/forum?id=SJkXfE5xx)
+
+The detector uses the natural logarithm of one plus the number of occupied features. Five more predictors give the share of reads in the most abundant 1, 5, 10, 25 and 50 features. Standardize on the detector training bank. Logistic regression uses each standardized feature and its square, a centered diet indicator, and their interactions with diet. The summed logistic loss adds half the sum of squared coefficients, excluding the intercept. A nonnegative logit predicts “generated.” Within-diet AUC gives half credit for tied scores and averages the two group AUCs in proportion to their test counts. Taxon identities are discarded by this detector.
+
+For the one-sided accuracy test, condition on the locked predictions and the numbers of real and generated examples in each diet. Under within-diet label exchangeability, the number of true positives in each group is hypergeometric with population size twice the number of real examples, successes equal to the number of positive predictions, and draws equal to the number of generated examples. Convolve the two mass functions and sum the tail at or above the observed total. Holm adjustment covers 12 arm-by-direction tests. For accuracy, compute separate Clopper–Pearson intervals for sensitivity and specificity in each diet at a two-sided error rate of 0.05/4. Take the weighted sum of the four lower limits and the four upper limits, weighting each by its number of test examples divided by the total. The resulting conservative band pertains to accuracy for that fixed detector and sampling design. Interpretation assumes independent test draws within class and diet, conditional on fitted generators for synthetic draws. The real-versus-real control compares distinct observed donors. An accuracy near one half leaves differences invisible to these rank features unresolved.
+
+## Whole-grain frequency and multivariate composition
+
+For each exposure, square-root every relative abundance. Donor rows then have unit squared norm. Euclidean distances among these rows are proportional to Hellinger distances. Fit a reduced model with an intercept, or with collection strata for US, UK, other and unknown. Residualize the high-group indicator against this model to get a vector $v$. For the matrix $Y$ of transformed donor rows, the added sum of squares is $\lVert Y^T v\rVert^2/(v^T v)$. Divide by the reduced-model residual sum of squares for partial $R^2$. The pseudo-$F$ compares this one-degree-of-freedom addition with the full-model residual mean square, using $n-\text{number of strata}-1$ residual degrees of freedom. [Anderson (2001)](https://doi.org/10.1111/j.1442-9993.2001.01070.pp.x)
+
+Shuffle the exposure labels 999 times within strata, retaining each stratum's group counts. With $b$ permuted statistics at least as large as the observed one, report $(b+1)/1000$. The tests require exchangeability within the chosen strata. Group dispersions can differ, and volunteers selected their own diets. The four exposure-by-adjustment tests report unadjusted exploratory p-values. Within-group dispersion is summarized separately by mean squared Hellinger distance across distinct donor pairs.
+
+For a held-out directional check, take the difference between the high and low mean compositions in the first training fold and divide by its Euclidean norm. Project each held-out donor's relative-abundance vector onto that unit vector. A 95% Welch interval describes the observed high-minus-low projected mean. The four group-conditional mechanisms share the training centers, so each predicts the norm of the training difference on this projection. The pooled control predicts zero. Their agreement on the fitted direction follows from the construction.
+
+## Audit planning and numerical checks
+
+Each hypothetical audit draws donors with replacement separately from the two archived Shannon distributions. For a fixed generated contrast, subtract the two endpoints of the reference 90% Welch interval in reverse order. The operating curves reuse the same 4,000 simulated panels across candidate discrepancies and margins for a given allocation. They cover 700 and 2,800 donors, equal allocation and the observed high-group fraction, margins of 0.05, 0.10 and 0.20 bits, and a signed discrepancy grid from −0.30 to +0.30 bits in steps of 0.005. Extra points include partial and complete loss of the observed contrast. Counts and Wilson intervals describe Monte Carlo variation for these fixed empirical populations.
+
+For a generator that matches the reference exactly, let $r$ denote the high-group allocation, $m$ the margin, $\alpha$ the one-sided level, $\pi$ the desired power and $z_p$ a standard normal quantile. The known-variance planning approximation gives total enrollment
+
+$$
+N=\frac{\sigma_L^2/(1-r)+\sigma_H^2/r}{m^2}
+  \left[z_{1-\alpha}+z_{(1+\pi)/2}\right]^2.
+$$
+
+Round each arm up separately. With $K$ separately reportable equivalence claims, the calculator uses Bonferroni level $\alpha/K$. A single claim that all $K$ contrasts meet their margins uses level $\alpha$ per contrast. To target power $\pi$ for all $K$ successes, the per-contrast power floor is $1-(1-\pi)/K$ by the union bound. This calculator conditions on stipulated standard deviations and a fixed generated contrast.
+
+The observed-mix recheck pairs 735 and 736 high-group donors in 2,800-person panels. For each population, two Philox seeds generate 50,000 panels apiece. One population resamples the empirical outcomes. The two Gaussian populations use the empirical population SDs or the sample SDs rounded to three decimals. Pairing changes one recruit allocation at a time. Reported binomial prediction limits for another 4,000 runs plug in each estimated simulation rate. The tests independently reconstruct the Welch decisions, integrate the normal case over both sample variances, enumerate a small stratified classifier permutation test, and recover Hellinger sums of squares from a pairwise distance matrix. The count-model checks also compare direct count marginals with the entropy identity above. [Planning checks](test_planning.py) · [Diagnostic checks](test_diagnostics.py) · [Count-model checks](check_profile_validation.py)
