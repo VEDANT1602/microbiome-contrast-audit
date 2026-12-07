@@ -1,8 +1,8 @@
 # Planning equivalence audits for synthetic microbiome data: two dietary contrasts in American Gut
 
-Vedant Thaker · Independent researcher · December 2026 preprint
+Vedant Thaker · Independent researcher · GitHub preprint · December 2026
 
-[Paper (PDF)](manuscript.pdf) · [Paper (Markdown)](manuscript.md) · [Methods supplement](METHODS.md) · [Changes since v1](REVISION_NOTES.md) · [Versioned source and results](https://github.com/VEDANT1602/microbiome-contrast-audit/tree/preprint-v2.0)
+[Paper (PDF)](manuscript.pdf) · [Paper (Markdown)](manuscript.md) · [Technical-report catalog](https://github.com/VEDANT1602/research-library/blob/main/CATALOG.md) · [Methods supplement](METHODS.md) · [Changes since v1](REVISION_NOTES.md) · [Versioned source and results](https://github.com/VEDANT1602/microbiome-contrast-audit/tree/preprint-v2.0)
 
 The high-plant-variety group averaged 0.274 bits more Shannon diversity than the low-variety group among 2,676 American Gut participants. The source contained 703 high-variety and 1,973 low-variety donors. To study a larger balanced design, the experiment sampled 1,400 observations per group **with replacement**. At a tolerance of 0.10 bits, all 4,000 simulated panels flagged complete erasure of the observed association. If half the association remained, 1,134 of 4,000 flagged the discrepancy. The paper also tests fitted count models on held-out donors and repeats the dietary analysis for daily versus no whole-grain consumption.
 
